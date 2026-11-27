@@ -4,7 +4,7 @@ description: Capture a raw same-day fragment (a decision, a surprise, a measured
 disable-model-invocation: true
 ---
 
-Append one entry to `/Users/sanchezdav/Documents/obsidian/obsidian-personal-vault/Roblox/MasterBug/content/_FRAGMENTS.md`.
+Append one entry to `<VAULT>/content/_FRAGMENTS.md`.
 
 This must be **fast and dumb**. No research, no file reading, no follow-up questions, no
 rewriting what the user said into better prose. One append, one line of confirmation, done.

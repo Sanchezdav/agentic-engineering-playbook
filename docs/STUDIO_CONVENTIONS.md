@@ -89,7 +89,7 @@ The look is a bright, saturated, brick-built stud world. Every environment piece
 - Lighting is Soft plus ColorCorrection and an Atmosphere tinted `Haze`. The look must hold with Bloom, SunRays and DoF off.
 - A new biome is `Kit/<Biome>` copied, its slots refilled and the shapes that differ swapped — not a rebuild.
 
-Per-biome hex values, the lighting values, the piece list and the pivot and placement rules live in the kit doc ([`docs/art/kit.md`](art/kit.md)).
+Per-biome hex values, the lighting values, the piece list and the pivot and placement rules live in the kit doc (`kit.md` (stays private)).
 
 ## Insect rigs
 

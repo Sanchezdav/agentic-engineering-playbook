@@ -5,7 +5,7 @@ disable-model-invocation: true
 ---
 
 Draft one post into `<VAULT>/content/`, where
-`<VAULT>` = `/Users/sanchezdav/Documents/obsidian/obsidian-personal-vault/Roblox/MasterBug`.
+`<VAULT>` = `<VAULT>`.
 
 The strategy, the decisions (D1–D9) and the 29-post backlog live in
 `<VAULT>/Personal Brand & Content Strategy.md`. **Read it first** — it is the contract.

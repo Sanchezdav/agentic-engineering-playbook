@@ -4,7 +4,7 @@
 
 This page is the standing answer for anyone — human or agent — about to cut content "for
 performance". Read it before you thin a wood, shrink the map or rebuild a kit piece lighter.
-Measured in the place on 2026-11-23, against the built Forest ([`map.md`](map.md)).
+Measured in the place on 2026-11-23, against the built Forest (`map.md` (stays private)).
 
 ## The limits
 
@@ -78,7 +78,7 @@ that by construction — **keep it that way**.
 ## Streaming settings
 
 Set by `Workspace:ApplyRecommendedStreamingSettings()`, which
-[`tools/studio/apply_streaming.luau`](../../tools/studio/apply_streaming.luau) calls and
+`apply_streaming.luau` (stays private) calls and
 `audit_placement.luau` checks:
 
 | Property | Value | Why |
@@ -99,7 +99,7 @@ Interactive Models) cloud-transcodes a model into a composite mesh with several 
 detail, drawn when the model streams out **and** up close when the composite is cheaper than
 the real thing. It supports `Part`, `MeshPart`, `PartOperation`, `Decal`, `Texture`,
 `SurfaceAppearance` and `SpecialMesh`, so our Part-built trees qualify and the palette
-mechanism in [`kit.md`](kit.md) survives untouched.
+mechanism in `kit.md` (stays private) survives untouched.
 
 It needs three things, and silently does nothing without them:
 
@@ -113,7 +113,7 @@ Console) tints models by transcoder status and LOD, which is how you tell a work
 one that silently fell back.
 
 Z-fighting is the one trap: SLIM dislikes coplanar faces, which is the same thing the
-top-face stagger rule in [`kit.md`](kit.md) already forbids.
+top-face stagger rule in `kit.md` (stays private) already forbids.
 
 ## How to measure
 
