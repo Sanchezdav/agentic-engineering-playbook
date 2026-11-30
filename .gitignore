@@ -1,0 +1,4 @@
+# Local tooling, deliberately untracked: how this repo gets synced and checked is
+# internal process, not part of what the repo is for.
+tools/
+.DS_Store

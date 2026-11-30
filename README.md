@@ -57,9 +57,8 @@ inventing a number or inventing the author's own experience.
 ## Deliberately not here
 
 No game source, no product or design documents, no art, no domain vocabulary, no asset or
-data-store names. [`tools/mirror.sh`](tools/mirror.sh) copies only a whitelist of generic
-method files and **fails if a term from its deny-list appears anywhere in the tree**, so the
-domain cannot leak back in later.
+data-store names. The templates are written to be filled with your domain, not to describe
+mine.
 
 ## Licence
 
