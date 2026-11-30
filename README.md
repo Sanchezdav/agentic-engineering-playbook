@@ -18,6 +18,7 @@ place, and the failure it prevents. Fill the templates with your own domain.
 | [`PRODUCT_SPEC`](templates/PRODUCT_SPEC.template.md) | Intent, audience, the core loop, the first session — and the two sections everyone deletes: out of scope, and open questions. |
 | [`GLOSSARY`](templates/GLOSSARY.template.md) | Domain language as a navigation tool. The `_Avoid_` line is the load-bearing part: naming the synonyms that must **not** be used is what stops an agent building a parallel vocabulary. |
 | [`ADR`](templates/ADR.template.md) | One page per decision. The rule belongs in `AGENTS.md`; this holds the *reason*, without which an agent cannot tell when a rule has stopped applying. |
+| [`SKILL`](templates/SKILL.template.md) | A procedure an agent loads instead of improvising one. The `description` is the retrieval mechanism — write it as a trigger in the user's own words, not as a summary — and the rule that earns its place is naming what must never be invented. |
 | [`EDITOR_CONVENTIONS`](templates/EDITOR_CONVENTIONS.template.md) | For any project where a visual editor owns part of the product and the repo owns the code. Includes why a validator is not optional: editor-owned content never appears in a diff, so it gets no review. |
 
 ## How agents consume all of this
@@ -47,12 +48,6 @@ Domain removed; kept for the shape of the argument and the measured numbers.
   draw calls**.
 - [ADR 0001 — partial sync: code only](docs/adr/0001-partial-sync-example.md) — versioning the
   code while a visual editor keeps the binary content.
-
-## Skills
-
-Two small authored skills: [same-day fragment capture](skills/fragment/SKILL.md), and
-[drafting a post from repository evidence](skills/post/SKILL.md) with explicit rules against
-inventing a number or inventing the author's own experience.
 
 ## Deliberately not here
 
