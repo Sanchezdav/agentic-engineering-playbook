@@ -1,48 +1,65 @@
 # Agentic Engineering Playbook
 
-The method files from a real project built with AI agents: the instructions, the triage
-vocabulary, the architecture decisions and the glossary that an agent actually reads before
-it touches anything.
+Templates and worked examples for governing AI agents on a real codebase: the instruction
+contract an agent reads before it touches anything, the specs it defers to, the glossary that
+keeps it from inventing vocabulary, and the decision records that tell it *why* a rule exists.
 
-This is an extract, not a product. The project it came from is **Bug Master** — a Roblox
-collection game for kids 6–12, built by one person with heavy agent assistance, published as
-[Bugs Hunter](https://www.roblox.com/games/111343314580727/Bugs-Hunter). The game's source
-stays private. What is here is the part that transfers: how the work is governed.
+These come out of a Roblox game currently in development — built by one person with heavy
+agent assistance, not yet released publicly. **The game's own documents are not here.** What
+is here is the part that transfers: the shape of each document, why each section earns its
+place, and the failure it prevents. Fill the templates with your own domain.
 
-## What's in here
+## Templates
 
-| File | What it is |
+| Template | What it governs |
 | :--- | :--- |
-| [`AGENTS.md`](AGENTS.md) | The contract. 2.8 KB that governs every agent session — stack, ownership boundaries, hard rules, workflow. It names which spec wins when two specs disagree, because eventually they do. |
-| [`GLOSSARY.md`](GLOSSARY.md) | Domain language as a navigation tool. An agent that drifts to synonyms gets lost; a term defined once stops the drift. |
-| [`docs/agents/domain.md`](docs/agents/domain.md) | How an agent should consume the domain docs before exploring — including the instruction to **proceed silently** when they are absent, so the agent never nags about missing process. |
-| [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) | Issues as the unit of agent work, in `gh` commands. Includes wayfinding operations: a map issue, decision tickets as children, native GitHub issue dependencies as the blocking edge, and a frontier query to pick what is workable now. |
-| [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) | One indirection file mapping canonical triage roles onto this tracker's real label strings. Small, and the reason skills and tracker stay honest with each other. |
-| [`docs/adr/`](docs/adr/) | Three architecture decisions, one page each: Status, Why, Consequence. An agent that knows a rule but not its reason cannot tell when the rule stops applying. |
-| [`docs/art/performance.md`](docs/art/performance.md) | The measurement writeup behind ADR 0003. |
-| [`docs/STUDIO_CONVENTIONS.md`](docs/STUDIO_CONVENTIONS.md) | How a code repo and a visual editor split ownership without hard-coded paths. |
-| [`skills/`](skills/) | Two small authored skills: same-day fragment capture, and drafting a post from repo evidence. |
+| [`AGENTS.md`](templates/AGENTS.template.md) | The contract, loaded every session. Under 100 lines, because every line costs context on every run. Covers precedence between specs, ownership of each surface, single-writer rules, and the verification loop. |
+| [`TECHNICAL_SPEC`](templates/TECHNICAL_SPEC.template.md) | The structure and the numbers, read on demand. Numbered sections so an issue can say "implement §7.3" and be a complete brief. |
+| [`PRODUCT_SPEC`](templates/PRODUCT_SPEC.template.md) | Intent, audience, the core loop, the first session — and the two sections everyone deletes: out of scope, and open questions. |
+| [`GLOSSARY`](templates/GLOSSARY.template.md) | Domain language as a navigation tool. The `_Avoid_` line is the load-bearing part: naming the synonyms that must **not** be used is what stops an agent building a parallel vocabulary. |
+| [`ADR`](templates/ADR.template.md) | One page per decision. The rule belongs in `AGENTS.md`; this holds the *reason*, without which an agent cannot tell when a rule has stopped applying. |
+| [`EDITOR_CONVENTIONS`](templates/EDITOR_CONVENTIONS.template.md) | For any project where a visual editor owns part of the product and the repo owns the code. Includes why a validator is not optional: editor-owned content never appears in a diff, so it gets no review. |
 
-## The decision worth reading first
+## How agents consume all of this
 
-[ADR 0003 — the render budget is draw calls, not parts](docs/adr/0003-render-budget.md).
+Three short docs, used literally in the project they came from:
 
-The build had been sized against a part count that called 9–11k parts "the limit". Measured
-with `SceneAnalysisService`, the real map is **13,145 parts drawing in 7–23 draw calls and
-~110k triangles** — roughly **2% of the draw-call budget**. The engine batches static parts
-sharing a material, so a brick-built world costs far less to draw than its part count
-suggests. Sizing the map by parts would have thinned the woods for nothing.
+- [`docs/agents/domain.md`](docs/agents/domain.md) — read the glossary and the ADRs **before**
+  exploring, use the glossary's term when naming anything, and **proceed silently** when those
+  documents are absent. That last instruction matters: an agent that nags about missing
+  process is worse than one that just gets on with it.
+- [`docs/agents/issue-tracker.md`](docs/agents/issue-tracker.md) — issues as the unit of agent
+  work, in `gh` commands. Includes wayfinding: a map issue, decision tickets as children,
+  native issue dependencies as the blocking edge, and a frontier query for what is workable now.
+- [`docs/agents/triage-labels.md`](docs/agents/triage-labels.md) — one indirection file mapping
+  canonical triage roles onto whatever label strings a tracker actually uses.
 
-In the same pass: shadows accounted for **34 of one plaza view's 53 draw calls**.
+## Worked examples
+
+Domain removed; kept for the shape of the argument and the measured numbers.
+
+- [ADR 0003 — the render budget is draw calls, not parts](docs/adr/0003-render-budget-example.md)
+  and the [measurement writeup](docs/measurements/render-budget.md) behind it. The build had
+  been sized against a part count that called 9–11k parts "the limit". Measured with
+  `SceneAnalysisService`, the real map is **13,145 parts drawing in 7–23 draw calls and
+  ~110k triangles** — roughly **2% of the draw-call budget**, because the engine batches static
+  parts that share a material. In the same pass, shadows turned out to be **34 of one view's 53
+  draw calls**.
+- [ADR 0001 — partial sync: code only](docs/adr/0001-partial-sync-example.md) — versioning the
+  code while a visual editor keeps the binary content.
+
+## Skills
+
+Two small authored skills: [same-day fragment capture](skills/fragment/SKILL.md), and
+[drafting a post from repository evidence](skills/post/SKILL.md) with explicit rules against
+inventing a number or inventing the author's own experience.
 
 ## Deliberately not here
 
-Game source, product and game-design specs, art assets, localization strings, and anything
-that would let someone clone the game. A few relative links inside these files therefore
-point at documents that stay private and will not resolve.
-
-These files are mirrored from the private repo by [`tools/mirror.sh`](tools/mirror.sh), a
-whitelist copy — never a wholesale one.
+No game source, no product or design documents, no art, no domain vocabulary, no asset or
+data-store names. [`tools/mirror.sh`](tools/mirror.sh) copies only a whitelist of generic
+method files and **fails if a term from its deny-list appears anywhere in the tree**, so the
+domain cannot leak back in later.
 
 ## Licence
 

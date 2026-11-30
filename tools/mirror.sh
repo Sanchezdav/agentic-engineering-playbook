@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Mirror the method files out of the private game repo into this public one.
+# Sync the generic method docs out of the private project repo, then refuse to finish if any
+# domain term leaked into the public tree.
 #
-# Whitelist only: never a wholesale copy, or product design and game code leak out.
-# Two post-passes keep the public tree honest:
-#   1. authored skills are stripped of absolute home paths
-#   2. links pointing at files that stayed private are de-linked rather than left dead
+# Templates and worked examples in this repo are hand-authored, NOT mirrored: they were
+# written domain-free on purpose, and re-copying them from upstream would undo that.
+# Only genuinely generic files are mirrored.
 set -euo pipefail
 
 SOURCE="${1:-$(cd "$(dirname "$0")/../../bug-master" && pwd)}"
@@ -12,16 +12,9 @@ DEST="$(cd "$(dirname "$0")/.." && pwd)"
 SKILLS_SRC="${SKILLS_SRC:-$HOME/.claude/skills}"
 
 FILES=(
-  AGENTS.md
-  GLOSSARY.md
   docs/agents/issue-tracker.md
   docs/agents/triage-labels.md
   docs/agents/domain.md
-  docs/adr/0001-partial-rojo.md
-  docs/adr/0002-profilestore.md
-  docs/adr/0003-render-budget.md
-  docs/STUDIO_CONVENTIONS.md
-  docs/art/performance.md
 )
 SKILLS=(post fragment)
 
@@ -46,37 +39,48 @@ for s in "${SKILLS[@]}"; do
   fi
 done
 
+# ---- the gate -------------------------------------------------------------------------
+# Anything matching these must never appear in the public tree. This script excludes itself,
+# since it necessarily contains the patterns.
 DEST="$DEST" python3 -I - <<'PY'
-import os, re, pathlib
-dest = pathlib.Path(os.environ["DEST"])
-link = re.compile(r"\[([^\]]+)\]\((?!https?:|#)([^)]+?\.(?:md|luau))\)")
-changed = []
-for p in dest.rglob("*.md"):
-    if ".git" in p.parts:
-        continue
-    text = original = p.read_text(encoding="utf-8")
-    def fix(m):
-        target = m.group(2).split("#", 1)[0]
-        if (p.parent / target).exists():
-            return m.group(0)
-        return f"`{os.path.basename(target)}` (stays private)"
-    text = link.sub(fix, text)
-    if text != original:
-        p.write_text(text, encoding="utf-8")
-        changed.append(str(p.relative_to(dest)))
-for c in changed:
-    print(f"  fix  {c} (de-linked private targets)")
+import os, re, pathlib, sys
 
-leaks = []
-for p in list(dest.rglob("*.md")) + list(dest.rglob("*.sh")):
-    if ".git" in p.parts or p.name == "mirror.sh":
+DENY = [
+    r"bug[-_ ]?master",                      # project name
+    r"\bSanchezdav\b",
+    r"\b111343314580727\b",                  # place id
+    r"GAME_DESIGN|BLUEPRINT",                # private spec filenames
+    r"\bInsect\w*|\bSpecimen\b|\bSpecies\b", # domain vocabulary
+    r"\bBiome\w*|\bForest\b|\bRarit(y|ies)\b",
+    r"\bShakeable\b|\bFlippable\b|\bBreakable\b|\bHoneySpot\b|\bTrackTrail\b",
+    r"\bGolden Beetle\b|\bStag Beetle\b|\bStick Insect\b",
+    r"\bInsectodex\b|\bPlayerData_v\d+\b",
+    r"/Users/[^/]+/",                        # absolute home paths
+]
+SKIP = {"mirror.sh"}
+dest = pathlib.Path(os.environ["DEST"])
+hits = []
+for p in sorted(dest.rglob("*")):
+    if not p.is_file() or ".git" in p.parts or p.name in SKIP:
         continue
-    for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-        if re.search(r"/Users/[^/]+/", line):
-            leaks.append(f"{p.relative_to(dest)}:{i}: {line.strip()}")
-if leaks:
-    raise SystemExit("\nREFUSING: an absolute home path survived into the public tree:\n"
-                     + "\n".join(leaks))
+    if p.suffix not in {".md", ".sh", ".txt", ".yml", ".yaml", ".json", ""}:
+        continue
+    try:
+        lines = p.read_text(encoding="utf-8").splitlines()
+    except (UnicodeDecodeError, OSError):
+        continue
+    for n, line in enumerate(lines, 1):
+        for pat in DENY:
+            if re.search(pat, line, re.IGNORECASE):
+                hits.append(f"  {p.relative_to(dest)}:{n}: {line.strip()[:110]}")
+                break
+
+if hits:
+    print("\nREFUSING: domain terms reached the public tree:", file=sys.stderr)
+    print("\n".join(hits), file=sys.stderr)
+    print(f"\n{len(hits)} line(s). Remove or rewrite them, then run again.", file=sys.stderr)
+    raise SystemExit(1)
+print("  gate ok — no domain terms, no home paths")
 PY
 
 echo

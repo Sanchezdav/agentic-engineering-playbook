@@ -1,10 +1,13 @@
 # Performance: what the budget actually is
 
+> Example from a real project, with the domain removed. Kept for the shape of the
+> argument and the measured numbers, not for the subject matter.
+
 **The budget is draw calls, triangles and memory. It is not the part count.**
 
 This page is the standing answer for anyone — human or agent — about to cut content "for
 performance". Read it before you thin a wood, shrink the map or rebuild a kit piece lighter.
-Measured in the place on 2026-11-23, against the built Forest (`map.md` (stays private)).
+Measured in the place on 2026-11-23, against the built map.
 
 ## The limits
 
@@ -17,12 +20,12 @@ Measured in the place on 2026-11-23, against the built Forest (`map.md` (stays p
 
 ## What this map actually costs
 
-With 13,145 parts under `Workspace/Hub` and `Workspace/Biomes/Forest`:
+With 13,145 parts under the hub and one region of the map:
 
 | View | Triangles | Draw calls |
 | --- | --- | --- |
 | Spawn, looking north | 106,084 | 13 |
-| The plaza, looking south | 110,488 | 23 |
+| The main clearing, looking south | 110,488 | 23 |
 | The deep woods | 99,498 | 10 |
 | The whole map in frame | 131,844 | 17 |
 
@@ -40,7 +43,7 @@ Memory, measured in a Studio playtest (Studio inflates these — treat them as m
 
 So roughly **14 KB per part** in instance and physics memory, and almost nothing on the GPU.
 Memory is the only place the part count really shows, and it is what the mid-range phone
-check ([#63](https://github.com/Sanchezdav/bug-master/issues/63)) exists to measure.
+check  exists to measure.
 
 ## Why a brick-built map is cheap to draw
 
@@ -67,13 +70,12 @@ that by construction — **keep it that way**.
    because all of its descendants must stream in first.
 4. **Ground goes in `Chunk_<x>_<z>` models of at most 64 studs**, so distant ground still has
    something to draw. Setting SLIM on the chunk covers the tile models nested inside it.
-5. **No shadows from decoration under 4 studs.** Shadows were 34 of the plaza's 53 draw calls
+5. **No shadows from decoration under 4 studs.** Shadows were 34 of one clearing view's 53 draw calls
    before this; turning them off took the view to 23. Same height rule as `CanCollide`.
 6. **No partial transparency** except where the art needs it (the water plates). Overlapping
    semi-transparent faces are redrawn per pixel.
 7. **Anything code moves or changes at runtime stays off SLIM** — it is drawn from a baked
-   composite that cannot follow it. That is why `Shakeable`, `Flippable` and the other tagged
-   interactables are excluded.
+   composite that cannot follow it. That is why the tagged interactables are excluded.
 
 ## Streaming settings
 
@@ -138,7 +140,7 @@ worst one goes over the budgets above.
 
 ## What is still open
 
-The mid-range phone check ([#63](https://github.com/Sanchezdav/bug-master/issues/63)) is a
+The mid-range phone check  is a
 **memory** test, not a frame-rate one. If it finds a problem, the levers in order are: fewer
 instances (lighter kit pieces, thinner fill), then the backdrop, then the map size — and only
 then `StreamingTargetRadius`, which the engine is already managing.
