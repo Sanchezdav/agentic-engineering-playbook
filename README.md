@@ -11,6 +11,13 @@ those projects' own documents are here.** What is here is the part that transfer
 of each document, why each section earns its place, and the failure it prevents. Fill the
 templates with your own domain.
 
+One warning about doing that, learned the slow way. **Where your project already has a history,
+derive the document from that history rather than from the template.** Before writing a pull
+request template, read back your own last ten merged pull requests; the sections you reach for
+unprompted are the ones that will survive, and an invented template gets gutted by the third PR.
+The same goes for a reviewer's checklist, which should come from the failures your project has
+actually had. A template is a prompt for that exercise, not a substitute for it.
+
 ## The chain
 
 The templates are not a pile. They are the stages of one loop, and most of the value is in the
