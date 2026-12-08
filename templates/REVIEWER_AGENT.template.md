@@ -26,6 +26,11 @@ the branch implements (ask for their paths if they are not given), and the ledge
 if there is one. Diff the branch against the base (`git diff origin/<base>...HEAD -- <paths>`);
 ignore generated or golden files except to compare them.
 
+**<The instruction file> holds the rules; this file holds only how to attack them.** Read each
+rule there — the pointer in brackets below is a reference, not a copy. If the two ever
+disagree, this file is the stale one: report the drift as a finding rather than enforcing what
+you read here.
+
 Check each of these deliberately, and **try to break each one with a real script**. Say
 whether a test pins it.
 
@@ -67,6 +72,17 @@ Be concise and evidence-based. Do not pad with praise, and do not report what yo
   broken.
 - **A numbered list of what to attack**, written from the failures this domain actually has.
   A generic "review for correctness" returns generic findings.
+- **Point at the rules; do not restate them.** The first draft of this file will want to spell
+  out each invariant, because that reads complete. Resist it: the instruction file already
+  declares them, and two copies drift. The failure mode is specific and nasty — once they
+  drift, the reviewer enforces a stale rule *with full confidence*, and a fresh-context
+  reviewer has no way to notice, because its copy is all the truth it has. Keep only the
+  adversarial half here: what to send, what to drive, what to demand. That half lives nowhere
+  else, which is the test of whether a line belongs in this file at all.
+- **"If the two disagree, this file is the stale one."** The sentence that makes the remaining
+  overlap safe. Some duplication survives any split, so tell the reviewer which side wins and
+  make it report the disagreement. That converts the smell into a drift detector, and it is
+  the cheapest documentation test you will ever write.
 - **"Declined to judge."** The reviewer states where it is *not* competent. Taste, aesthetics,
   product calls and anything needing a human sense belong to the user, and an agent that
   grades them anyway teaches you to distrust the rest of its report. This single section is

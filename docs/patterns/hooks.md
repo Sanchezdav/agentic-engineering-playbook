@@ -53,14 +53,34 @@ agent then hits a confusing failure that has nothing to do with its task.
 ```bash
 primary_root="$(git rev-parse --path-format=absolute --git-common-dir | xargs dirname)"
 # for each worktree that is not the primary one:
-#   copy the gitignored files it needs from the primary root
-#   run the generators whose output is gitignored
+#   COPY what was downloaded or handed to you (keys, large type definitions)
+#   GENERATE what is derived from a tracked file (bundles, sourcemaps, route tables)
+#   create the directories that only have to exist
 # end with: || true
 ```
 
+**Copy what was downloaded; generate what is derived.** This distinction is the whole trick. A
+copied derived file is worse than a missing one: it is silently stale, and it stays wrong until
+something inexplicable breaks. A re-downloaded large file is merely slow. So copy the
+multi-megabyte type definitions, and regenerate the sourcemap — with the copy as a fallback for
+when the generator is not on `PATH`.
+
+**Find out what the worktree actually needs before you script it.** The obvious list is usually
+wrong, and wrong in the expensive direction. On the project this came from, the script was going
+to run the package manager, until a look at the manifest showed it declared no dependencies at
+all and the one real dependency was vendored into the source tree. The directory only had to
+*exist*. That removed a slow step, and with it a dependency on an x86 translation layer that the
+package manager needed on that machine. Read the manifest, then write the hook.
+
+**Then break the worktree and watch the hook fix it.** Delete the files, run it, and check that
+all of them come back, that the exit code is zero, and that the primary checkout was left
+untouched. A hook that has never fired is indistinguishable from one that does not work, and
+this one runs where nobody is looking.
+
 This is the highest-value hook in a multi-worktree setup, because its absence produces failures
 that look like real bugs. If a note anywhere in the project says "remember to copy X into a new
-worktree", that note is a hook that has not been written yet.
+worktree", that note is a hook that has not been written yet — and a note only helps when
+somebody happens to recall it, which is precisely the property a hook does not need.
 
 ## When not to use a hook
 
